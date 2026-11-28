@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { CURRENT_PHASE, SECTIONS } from './ui/sections';
 import { SettingsProvider } from './ui/settings';
+import { DRAWER_QUERY, useMediaQuery } from './ui/useMediaQuery';
 import { HomePage } from './sections/HomePage';
 import { PlannedPage, SettingsPage } from './sections/Pages';
 import { SyncBanner } from './sync/SyncBanner';
@@ -26,21 +27,6 @@ const LichessPage = lazy(() => import('./sections/lichess/LichessPage').then((m)
 const ProgressPage = lazy(() => import('./sections/progress/ProgressPage').then((m) => ({ default: m.ProgressPage })));
 const ExamPage = lazy(() => import('./sections/progress/ExamPage').then((m) => ({ default: m.ExamPage })));
 const BoardPage = lazy(() => import('./sections/board/BoardPage').then((m) => ({ default: m.BoardPage })));
-
-/** Largeur sous laquelle la barre latérale devient un tiroir (même valeur que dans theme.css). */
-const DRAWER_QUERY = '(max-width: 860px)';
-
-function useMediaQuery(query: string): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const m = window.matchMedia?.(query);
-      m?.addEventListener('change', onChange);
-      return () => m?.removeEventListener('change', onChange);
-    },
-    () => window.matchMedia?.(query).matches ?? false,
-    () => false,
-  );
-}
 
 function Shell() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -99,7 +85,7 @@ function Shell() {
         >
           ☰
         </button>
-        <span className="brand-mini">Chess Master Academy</span>
+        <span className="brand-mini">{current?.label ?? 'Chess Master Academy'}</span>
       </header>
       <div
         id="menu-principal"
@@ -169,7 +155,30 @@ function Shell() {
         </Routes>
         </Suspense>
       </main>
+      <TabBar inert={open} />
     </div>
+  );
+}
+
+/** Raccourcis du téléphone : les cinq destinations les plus utilisées, toujours à portée de pouce (le menu ☰ donne accès au reste). */
+const TABS = [
+  { path: '/', label: 'Accueil', icon: '⌂' },
+  { path: '/lecons', label: 'Leçons', icon: '❒' },
+  { path: '/tactiques', label: 'Exercices', icon: '⚡︎' },
+  { path: '/jouer', label: 'Jouer', icon: '♚' },
+  { path: '/progression', label: 'Progrès', icon: '↗' },
+] as const;
+
+function TabBar({ inert }: { inert: boolean }) {
+  return (
+    <nav className="tabbar" aria-label="Raccourcis" inert={inert}>
+      {TABS.map((t) => (
+        <NavLink key={t.path} to={t.path} end={t.path === '/'} className={({ isActive }) => `tab-link${isActive ? ' active' : ''}`}>
+          <span className="tab-icon" aria-hidden="true">{t.icon}</span>
+          <span>{t.label}</span>
+        </NavLink>
+      ))}
+    </nav>
   );
 }
 

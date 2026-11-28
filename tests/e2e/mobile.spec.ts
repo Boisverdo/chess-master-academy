@@ -142,7 +142,7 @@ test('téléphone : « Exercice suivant » toujours à portée de pouce, puis re
   const next = page.getByTestId('next-puzzle');
   const visible = async () => {
     const b = (await next.boundingBox())!;
-    const h = page.viewportSize()!.height;
+    const h = (await page.locator('.tabbar').boundingBox())!.y; // au-dessus de la barre d'onglets
     return b.y >= 0 && b.y + b.height <= h + 1;
   };
   await expect(page.getByTestId('feedback')).toBeVisible();
@@ -154,4 +154,54 @@ test('téléphone : « Exercice suivant » toujours à portée de pouce, puis re
   await next.tap();
   await expect(page.locator('.eyebrow', { hasText: 'Exercice' })).not.toHaveText(id!);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('téléphone : accueil épuré sur un seul écran, progression repliée derrière un bouton', async ({ page }) => {
+  // Un joueur qui a commencé : une leçon entamée.
+  await page.goto('./#/lecons/regles-pat');
+  await page.getByTestId('lesson-next').click();
+  await page.goto('./');
+  await expect(page.getByTestId('home-resume')).toContainText('Le pat');
+
+  // Tout tient sur l'écran : pas de défilement, pas de grille « Explorer ».
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+  await expect(page.locator('.home-explore')).toHaveCount(0);
+  await expect(page.getByTestId('home-daily')).toBeInViewport();
+
+  // Les statistiques sont repliées ; un toucher sur « Ma progression » les affiche.
+  const progress = page.getByTestId('home-progress');
+  await expect(page.getByTestId('home-streak-sum')).toHaveText('1');
+  await expect(page.getByTestId('home-stats')).toBeHidden();
+  await progress.locator('summary').tap();
+  await expect(page.getByTestId('home-stats')).toBeVisible();
+  await expect(page.getByTestId('home-streak')).toHaveText('1 jour');
+  await progress.getByRole('link', { name: 'Statistiques détaillées' }).tap();
+  await expect(page).toHaveURL(/#\/progression$/);
+});
+
+test('téléphone : barre d’onglets en bas, page en cours indiquée, consigne d’exercice visible sans défiler', async ({ page }) => {
+  await page.goto('./');
+  const tabs = page.getByRole('navigation', { name: 'Raccourcis' });
+  await expect(tabs).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
+
+  await tabs.getByRole('link', { name: 'Exercices' }).tap();
+  await expect(page).toHaveURL(/#\/tactiques$/);
+  await expect(tabs.getByRole('link', { name: 'Exercices' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.topbar')).toContainText('Exercices tactiques');
+  // L'échiquier et la consigne tiennent au-dessus de la barre d'onglets.
+  const prompt = page.getByTestId('puzzle-prompt');
+  await expect(prompt).toBeVisible();
+  const promptBox = (await prompt.boundingBox())!;
+  const barBox = (await tabs.boundingBox())!;
+  expect(promptBox.y + promptBox.height).toBeLessThanOrEqual(barBox.y);
+
+  await tabs.getByRole('link', { name: 'Progrès' }).tap();
+  await expect(page).toHaveURL(/#\/progression$/);
+});
+
+test('ordinateur : pas de barre d’onglets, accueil complet', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  await expect(page.getByRole('navigation', { name: 'Raccourcis' })).toBeHidden();
 });

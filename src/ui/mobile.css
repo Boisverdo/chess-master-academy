@@ -4,6 +4,9 @@
  * Objectifs : cibles tactiles d'au moins 40-44 px, champs à 16 px (sinon l'iPhone zoome à la saisie),
  * aucun débordement horizontal, boutons principaux faciles à atteindre au pouce.
  */
+/* Barre d'onglets : téléphone seulement. */
+.tabbar { display: none; }
+
 @media (max-width: 640px) {
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   button, a, select, input, .chip, .choice, .tab { touch-action: manipulation; }
@@ -76,8 +79,69 @@
   .home-objectives li { grid-template-columns: minmax(0, 1fr) auto; }
   .home-objectives .bar { grid-column: 1 / -1; grid-row: 2; }
 
+  /* ---------- Barre d'onglets du bas (App.tsx) : 5 raccourcis à portée de pouce ---------- */
+  .tabbar {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed; inset: auto 0 0 0; z-index: 30;
+    background: var(--sidebar-bg); border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .tab-link {
+    position: relative; display: grid; justify-items: center; align-content: center; gap: 2px;
+    min-height: 56px; padding: 6px 2px; text-decoration: none;
+    color: rgba(255, 255, 255, 0.75); font-size: 0.72rem; line-height: 1.1;
+  }
+  .tab-icon { font-size: 1.25rem; line-height: 1; }
+  /* Page en cours : couleur, gras et trait en haut (pas la couleur seule). */
+  .tab-link.active { color: var(--sidebar-active); font-weight: 700; }
+  .tab-link.active::before {
+    content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 3px;
+    border-radius: 0 0 3px 3px; background: var(--sidebar-active);
+  }
+  .tab-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .content { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  /* « Exercice suivant » reste collé juste au-dessus de la barre d'onglets. */
+  .next-bar { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+
+  /* ---------- Accueil épuré (HomePage.tsx, PhoneDashboard) ---------- */
+  .home-phone { display: grid; gap: 12px; }
+  .home-phone .panel + .panel, .home-phone .home-resume { margin: 0; }
+  .home-phone-title { display: grid; gap: 2px; margin: 0; font-size: 1.4rem; }
+  .home-phone-title .eyebrow { margin: 0; }
+  .home-progress { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .home-progress > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 52px; padding: 8px 14px; cursor: pointer; list-style: none;
+  }
+  .home-progress > summary::-webkit-details-marker { display: none; }
+  .home-progress > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
+  .home-progress-sum { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.88rem; }
+  .home-progress-label { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 0.82rem; font-weight: 600; color: var(--accent-text); }
+  .home-progress-label::after { content: '▾'; font-size: 1rem; }
+  .home-progress[open] .home-progress-label::after { content: '▴'; }
+  .home-progress-body { display: grid; gap: 10px; padding: 0 14px 14px; }
+  .home-progress-body .summary-grid { margin: 0; }
+  .home-progress-body .panel-title { margin: 4px 0 0; }
+  .home-progress-more { justify-self: start; }
+  .home-phone .rec { padding: 10px 12px; }
+  /* Raison sur une ligne : le titre suffit à choisir, la raison complète reste dans « Mon apprentissage ». */
+  .home-phone .rec .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .home-phone .home-more { margin-top: 8px; }
+  .home-daily-compact { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
+  .home-daily-compact .panel-title { grid-column: 1 / -1; margin: 0; }
+  .home-daily-compact p { margin: 0; font-size: 0.9rem; }
+  .home-daily-compact .feedback { grid-column: 1 / -1; }
+
+  /* ---------- Exercices : l'échiquier et la consigne tiennent sur l'écran ---------- */
+  /* Le titre de la page est déjà dans la barre du haut : il reste lu par les lecteurs d'écran, mais n'est plus affiché. */
+  .tactics-head h1, .theme-picker label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .tactics-head .rating-chip { padding: 4px 12px; font-size: 0.88rem; }
+  .tactics-page .theme-picker { margin: 8px 0 12px; }
+
   /* ---------- Messages ---------- */
-  .toast { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 32px); text-align: center; }
+  .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 32px); text-align: center; }
   .sync-banner .btn { flex: 1 1 auto; }
 }
 
