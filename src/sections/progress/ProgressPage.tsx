@@ -14,7 +14,9 @@ import { LEVEL_LABELS } from '../../storage/db';
 import { START_RATING, weakThemes } from '../../storage/learning';
 import { getIntegration, recordAttempt } from '../../storage/repo';
 import type { ChessComStats } from '../../integrations/chesscom/client';
+import { Fold } from '../../ui/Fold';
 import { useData } from '../../ui/useData';
+import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
 import { QuickPuzzle } from '../learning/QuickPuzzle';
 import { SolutionReplay } from '../tactics/SolutionReplay';
 
@@ -32,19 +34,30 @@ export function ProgressPage() {
   // L'onglet suit l'adresse : un lien vers « ?onglet=examens » ouvre bien cet onglet.
   const tab: Tab = asked === 'defis' || asked === 'examens' || asked === 'historique' ? asked : 'tableau';
   const setTab = (t: Tab) => setParams(t === 'tableau' ? {} : { onglet: t }, { replace: true });
+  const phone = useMediaQuery(PHONE_QUERY);
   const [puzzles, setPuzzles] = useState<Puzzle[] | null>(null);
   useEffect(() => void loadPuzzles().then(setPuzzles), []);
-  if (!data) return <div className="page"><h1>Ma progression</h1><p className="muted">Chargement…</p></div>;
+  if (!data) return <div className="page"><h1 className="title-in-topbar">Ma progression</h1><p className="muted">Chargement…</p></div>;
 
   const tabs: [Tab, string][] = [['tableau', 'Tableau de bord'], ['defis', 'Défis et objectifs'], ['examens', 'Examens et badges'], ['historique', 'Historique']];
   return (
-    <div className="page page-wide">
-      <h1>Ma progression</h1>
-      <div className="tabs" role="tablist">
-        {tabs.map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab${tab === k ? ' active' : ''}`} onClick={() => setTab(k)}>{label}</button>
-        ))}
-      </div>
+    <div className={`page page-wide${phone ? ' phone-stack' : ''}`}>
+      <h1 className="title-in-topbar">Ma progression</h1>
+      {phone ? (
+        // Téléphone : un menu déroulant plutôt que quatre onglets sur deux lignes.
+        <div className="theme-picker progress-picker">
+          <label htmlFor="progress-view">Afficher</label>
+          <select id="progress-view" data-testid="progress-view" value={tab} onChange={(e) => setTab(e.target.value as Tab)}>
+            {tabs.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+          </select>
+        </div>
+      ) : (
+        <div className="tabs" role="tablist">
+          {tabs.map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab${tab === k ? ' active' : ''}`} onClick={() => setTab(k)}>{label}</button>
+          ))}
+        </div>
+      )}
       {tab === 'tableau' && <Dashboard data={data} />}
       {tab === 'defis' && <Challenges data={data} puzzles={puzzles} />}
       {tab === 'examens' && <ExamsAndBadges data={data} />}
@@ -56,6 +69,7 @@ export function ProgressPage() {
 type Data = Awaited<ReturnType<typeof load>>;
 
 function Dashboard({ data }: { data: Data }) {
+  const phone = useMediaQuery(PHONE_QUERY);
   const p = data.profile;
   const rating = p?.tactics.rating;
   const count = p?.tactics.count ?? 0;
@@ -69,65 +83,121 @@ function Dashboard({ data }: { data: Data }) {
   const weak = weakThemes(data.stats);
   const ccStats = data.integration?.stats as ChessComStats | undefined;
   const lessonsDone = ALL_LESSONS.filter((l) => data.lessons.get(l.id)?.status === 'done').length;
+  const accuracy = <LineChart title="Précision dans tes parties analysées (%)" points={games.accuracy} format={(v) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} unit=" %" domain={[0, 100]} />;
+  const recurrent = data.habits.filter((h) => h.recurrent);
 
   return (
     <>
       {!p && <p className="notice">Passe l’<Link to="/evaluation">évaluation initiale</Link> pour activer ton niveau et ta cote d’exercices.</p>}
-      <div className="summary-grid" data-testid="dashboard">
-        <div className="stat-card">
-          <span className="muted small">Niveau actuel</span>
-          <strong>{lvl ? LEVEL_LABELS[lvl.level] : '—'}</strong>
-          <span className="muted small">{lvl?.estimated ? 'estimé d’après tes 20 derniers exercices et plus' : 'issu de l’évaluation initiale'}</span>
+      {phone ? (
+        <>
+          <div className="summary-grid" data-testid="dashboard">
+          <div className="stat-card">
+            <span className="muted small">Niveau actuel</span>
+            <strong>{lvl ? LEVEL_LABELS[lvl.level] : '—'}</strong>
+            <span className="muted small">{lvl?.estimated ? 'estimé d’après tes 20 derniers exercices et plus' : 'issu de l’évaluation initiale'}</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Fourchette Elo indicative</span>
+            <strong>{elo ? `${elo.low} – ${elo.high}` : '—'}</strong>
+            <span className="muted small">{elo ? 'Estimation tirée de tes exercices, pas un classement officiel' : 'Disponible après 20 exercices'}</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Exercices tactiques</span>
+            <strong>{ex.puzzles.solved} réussis</strong>
+            <span className="muted small">{ex.puzzles.failed} manqués · cote d’exercices {rating ?? '—'}</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Leçons</span>
+            <strong>{lessonsDone} / {ALL_LESSONS.length}</strong>
+            <span className="muted small">{ex.lessonExercises.firstTry} exercices réussis du premier coup</span>
+          </div>
+          </div>
+          <Fold title="Plus de chiffres" summary="4 de plus" testId="dashboard-more">
+            <div className="summary-grid">
+            <div className="stat-card">
+              <span className="muted small">Parties jouées (ton camp connu)</span>
+              <strong>{games.games}</strong>
+              <span className="muted small">{games.games ? `${games.pct.win.toLocaleString('fr-FR')} % gagnées · ${games.pct.draw.toLocaleString('fr-FR')} % nulles · ${games.pct.loss.toLocaleString('fr-FR')} % perdues` : 'Aucune partie pour l’instant'}</span>
+            </div>
+            <div className="stat-card">
+              <span className="muted small">Temps d’apprentissage</span>
+              <strong>{minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`}</strong>
+              <span className="muted small">Estimation à partir de tes activités enregistrées</span>
+            </div>
+            <div className="stat-card">
+              <span className="muted small">Ouvertures</span>
+              <strong>{op.solid} solides / {op.total}</strong>
+              <span className="muted small">{op.practiced} pratiquée{op.practiced > 1 ? 's' : ''} (solide = 3 révisions réussies d’affilée)</span>
+            </div>
+            <div className="stat-card">
+              <span className="muted small">Finales</span>
+              <strong>{endgames.done} / {endgames.total} leçons</strong>
+              <span className="muted small"><Link to="/lecons">Cours de finales</Link></span>
+            </div>
+            </div>
+          </Fold>
+        </>
+      ) : (
+        <div className="summary-grid" data-testid="dashboard">
+          <div className="stat-card">
+            <span className="muted small">Niveau actuel</span>
+            <strong>{lvl ? LEVEL_LABELS[lvl.level] : '—'}</strong>
+            <span className="muted small">{lvl?.estimated ? 'estimé d’après tes 20 derniers exercices et plus' : 'issu de l’évaluation initiale'}</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Fourchette Elo indicative</span>
+            <strong>{elo ? `${elo.low} – ${elo.high}` : '—'}</strong>
+            <span className="muted small">{elo ? 'Estimation tirée de tes exercices, pas un classement officiel' : 'Disponible après 20 exercices'}</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Parties jouées (ton camp connu)</span>
+            <strong>{games.games}</strong>
+            <span className="muted small">{games.games ? `${games.pct.win.toLocaleString('fr-FR')} % gagnées · ${games.pct.draw.toLocaleString('fr-FR')} % nulles · ${games.pct.loss.toLocaleString('fr-FR')} % perdues` : 'Aucune partie pour l’instant'}</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Temps d’apprentissage</span>
+            <strong>{minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`}</strong>
+            <span className="muted small">Estimation à partir de tes activités enregistrées</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Exercices tactiques</span>
+            <strong>{ex.puzzles.solved} réussis</strong>
+            <span className="muted small">{ex.puzzles.failed} manqués · cote d’exercices {rating ?? '—'}</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Leçons</span>
+            <strong>{lessonsDone} / {ALL_LESSONS.length}</strong>
+            <span className="muted small">{ex.lessonExercises.firstTry} exercices réussis du premier coup</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Ouvertures</span>
+            <strong>{op.solid} solides / {op.total}</strong>
+            <span className="muted small">{op.practiced} pratiquée{op.practiced > 1 ? 's' : ''} (solide = 3 révisions réussies d’affilée)</span>
+          </div>
+          <div className="stat-card">
+            <span className="muted small">Finales</span>
+            <strong>{endgames.done} / {endgames.total} leçons</strong>
+            <span className="muted small"><Link to="/lecons">Cours de finales</Link></span>
+          </div>
         </div>
-        <div className="stat-card">
-          <span className="muted small">Fourchette Elo indicative</span>
-          <strong>{elo ? `${elo.low} – ${elo.high}` : '—'}</strong>
-          <span className="muted small">{elo ? 'Estimation tirée de tes exercices, pas un classement officiel' : 'Disponible après 20 exercices'}</span>
-        </div>
-        <div className="stat-card">
-          <span className="muted small">Parties jouées (ton camp connu)</span>
-          <strong>{games.games}</strong>
-          <span className="muted small">{games.games ? `${games.pct.win.toLocaleString('fr-FR')} % gagnées · ${games.pct.draw.toLocaleString('fr-FR')} % nulles · ${games.pct.loss.toLocaleString('fr-FR')} % perdues` : 'Aucune partie pour l’instant'}</span>
-        </div>
-        <div className="stat-card">
-          <span className="muted small">Temps d’apprentissage</span>
-          <strong>{minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`}</strong>
-          <span className="muted small">Estimation à partir de tes activités enregistrées</span>
-        </div>
-        <div className="stat-card">
-          <span className="muted small">Exercices tactiques</span>
-          <strong>{ex.puzzles.solved} réussis</strong>
-          <span className="muted small">{ex.puzzles.failed} manqués · cote d’exercices {rating ?? '—'}</span>
-        </div>
-        <div className="stat-card">
-          <span className="muted small">Leçons</span>
-          <strong>{lessonsDone} / {ALL_LESSONS.length}</strong>
-          <span className="muted small">{ex.lessonExercises.firstTry} exercices réussis du premier coup</span>
-        </div>
-        <div className="stat-card">
-          <span className="muted small">Ouvertures</span>
-          <strong>{op.solid} solides / {op.total}</strong>
-          <span className="muted small">{op.practiced} pratiquée{op.practiced > 1 ? 's' : ''} (solide = 3 révisions réussies d’affilée)</span>
-        </div>
-        <div className="stat-card">
-          <span className="muted small">Finales</span>
-          <strong>{endgames.done} / {endgames.total} leçons</strong>
-          <span className="muted small"><Link to="/lecons">Cours de finales</Link></span>
-        </div>
-      </div>
+      )}
 
       <div className="two-cols">
         <section className="panel">
           <LineChart title="Cote d’exercices (estimation interne)" points={tacticsSeries(data.attempts)} />
         </section>
-        <section className="panel">
-          <LineChart title="Précision dans tes parties analysées (%)" points={games.accuracy} format={(v) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} unit=" %" domain={[0, 100]} />
-        </section>
+        {phone ? (
+          <Fold title="Précision en partie" summary={games.accuracy.length ? `${games.accuracy.length} partie${games.accuracy.length > 1 ? 's' : ''}` : 'aucune'}>
+            {accuracy}
+          </Fold>
+        ) : (
+          <section className="panel">{accuracy}</section>
+        )}
       </div>
 
       <div className="two-cols">
-        <section className="panel">
-          <h2 className="panel-title">Progression tactique par thème</h2>
+        <Fold title="Progression tactique par thème" summary={data.stats.length ? `${data.stats.length} thème${data.stats.length > 1 ? 's' : ''}` : 'à venir'} testId="themes-progress">
           {data.stats.length ? (
             <ul className="stat-list">
               {data.stats.toSorted((a, b) => b.rate - a.rate).map((s) => (
@@ -139,15 +209,14 @@ function Dashboard({ data }: { data: Data }) {
               ))}
             </ul>
           ) : <p className="muted">Fais quelques <Link to="/tactiques">exercices</Link> pour voir ta progression par thème.</p>}
-        </section>
-        <section className="panel">
-          <h2 className="panel-title">Faiblesses détectées</h2>
-          {weak.length === 0 && !data.habits.some((h) => h.recurrent) ? (
+        </Fold>
+        <Fold title="Faiblesses détectées" summary={weak.length + recurrent.length ? `${weak.length + recurrent.length} à travailler` : 'aucune confirmée'} testId="weaknesses">
+          {weak.length === 0 && recurrent.length === 0 ? (
             <p className="muted">Aucune faiblesse confirmée pour l’instant (il faut des données répétées pour conclure).</p>
           ) : (
             <ul>
               {weak.map((w) => <li key={w.theme}>Tactique : {themeLabel(w.theme)} ({Math.round(w.rate * 100)} % sans indice)</li>)}
-              {data.habits.filter((h) => h.recurrent).map((h) => <li key={h.tag}>En partie : {h.label} ({h.games} parties sur {h.window})</li>)}
+              {recurrent.map((h) => <li key={h.tag}>En partie : {h.label} ({h.games} parties sur {h.window})</li>)}
             </ul>
           )}
           {ccStats && (
@@ -158,8 +227,7 @@ function Dashboard({ data }: { data: Data }) {
               </p>
             </>
           )}
-
-        </section>
+        </Fold>
       </div>
     </>
   );
@@ -205,8 +273,7 @@ function Challenges({ data, puzzles }: { data: Data; puzzles: Puzzle[] | null })
         {missedPuzzle && <SolutionReplay key={missedPuzzle.id} puzzle={missedPuzzle} />}
         <p className="streak" data-testid="streak">Série en cours : <strong>{days} jour{days > 1 ? 's' : ''}</strong> d’entraînement consécutif{days > 1 ? 's' : ''}.</p>
       </section>
-      <section className="panel" data-testid="objectives">
-        <h2 className="panel-title">Objectifs de la semaine</h2>
+      <Fold title="Objectifs de la semaine" summary={`${objectives.filter((o) => o.done >= o.target).length} / ${objectives.length} atteints`} testId="objectives">
         <ul className="stat-list">
           {objectives.map((o) => (
             <li key={o.id}>
@@ -217,7 +284,7 @@ function Challenges({ data, puzzles }: { data: Data; puzzles: Puzzle[] | null })
           ))}
         </ul>
         <p className="muted small">Les objectifs se renouvellent chaque lundi et s’adaptent à ton point faible du moment.</p>
-      </section>
+      </Fold>
     </div>
   );
 }
@@ -270,8 +337,7 @@ function ExamsAndBadges({ data }: { data: Data }) {
           })}
         </div>
       </section>
-      <section className="panel" data-testid="badges">
-        <h2 className="panel-title">Badges de maîtrise ({earned.length} / {list.length})</h2>
+      <Fold title={`Badges de maîtrise (${earned.length} / ${list.length})`} testId="badges">
         <p className="muted small">Chaque badge récompense une compétence démontrée, jamais le simple nombre de parties ou d’exercices.</p>
         <ul className="badge-list">
           {list.map((b) => (
@@ -285,19 +351,21 @@ function ExamsAndBadges({ data }: { data: Data }) {
             </li>
           ))}
         </ul>
-      </section>
+      </Fold>
     </>
   );
 }
 
 function History({ data }: { data: Data }) {
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [all, setAll] = useState(false);
   const title = (id: string) => ALL_LESSONS.find((l) => l.id === id)?.title ?? id;
   const days = buildHistory(data.attempts, [...data.lessons.values()], data.games, title);
   if (!days.length) return <p className="muted">Ton historique apparaîtra au fil de tes entraînements.</p>;
   return (
     <section className="panel">
       <ol className="history" data-testid="history">
-        {days.slice(0, 60).map((d) => (
+        {days.slice(0, phone && !all ? 7 : 60).map((d) => (
           <li key={d.day}>
             <strong>{new Date(d.at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</strong>
             <span className="small">
@@ -312,6 +380,9 @@ function History({ data }: { data: Data }) {
           </li>
         ))}
       </ol>
+      {phone && !all && days.length > 7 && (
+        <button type="button" className="btn btn-small history-more" onClick={() => setAll(true)}>Voir les jours précédents ({Math.min(days.length, 60) - 7})</button>
+      )}
     </section>
   );
 }

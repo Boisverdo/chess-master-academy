@@ -125,7 +125,8 @@ a { color: inherit; }
 .content { padding: 24px clamp(16px, 3vw, 36px); min-width: 0; }
 
 @media (max-width: 860px) {
-  .shell { grid-template-columns: 1fr; }
+  /* La barre du haut garde sa hauteur ; le contenu prend le reste, même quand la page est courte. */
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .topbar {
     display: flex; align-items: center; gap: 10px;
     position: sticky; top: 0; z-index: 30;

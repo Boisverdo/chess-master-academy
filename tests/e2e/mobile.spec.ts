@@ -205,3 +205,55 @@ test('ordinateur : pas de barre d’onglets, accueil complet', async ({ page }) 
   await page.goto('./');
   await expect(page.getByRole('navigation', { name: 'Raccourcis' })).toBeHidden();
 });
+
+test('téléphone : « Ma progression » — menu déroulant, chiffres clés visibles, détails repliés', async ({ page }) => {
+  await page.goto('./#/progression');
+  const view = page.getByTestId('progress-view');
+  await expect(view).toHaveValue('tableau');
+  await expect(page.getByRole('tablist')).toHaveCount(0);
+  await expect(page.getByTestId('dashboard')).toContainText('Fourchette Elo indicative');
+  // Le reste est replié ; un toucher l'ouvre.
+  const more = page.getByTestId('dashboard-more');
+  await expect(more.getByText('Temps d’apprentissage')).toBeHidden();
+  await more.locator('summary').tap();
+  await expect(more.getByText('Temps d’apprentissage')).toBeVisible();
+
+  await view.selectOption('examens');
+  await expect(page).toHaveURL(/onglet=examens/);
+  await expect(page.getByTestId('exam-examen-regles')).toBeVisible();
+  const badges = page.getByTestId('badges');
+  await expect(badges.locator('.badge-list')).toBeHidden();
+  await badges.locator('summary').tap();
+  await expect(badges.locator('.badge-list')).toBeVisible();
+
+  await view.selectOption('defis');
+  await expect(page.getByTestId('daily')).toBeVisible();
+  await expect(page.getByTestId('objectives').locator('summary')).toContainText('atteints');
+});
+
+test('téléphone : « Mon apprentissage » — la séance d’abord, le reste replié', async ({ page }) => {
+  // Un profil existe (évaluation faite).
+  await page.goto('./');
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('chess-master-academy');
+      open.onsuccess = () => {
+        const tx = open.result.transaction('profile', 'readwrite');
+        tx.objectStore('profile').put({ id: 'me', createdAt: Date.now(), level: 'debutant', experience: 'rarement', goals: [], tactics: { rating: 900, count: 0 } });
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onerror = () => reject(tx.error);
+      };
+      open.onerror = () => reject(open.error);
+    });
+  });
+  await page.goto('./#/apprentissage');
+  const recs = page.getByTestId('recommendations');
+  await expect(recs).toBeInViewport();
+  const stats = page.getByTestId('learning-stats');
+  await expect(stats.locator('summary')).toContainText('Débutant');
+  await expect(page.getByTestId('profile-level')).toBeHidden();
+  await stats.locator('summary').tap();
+  await expect(page.getByTestId('profile-level')).toHaveText('Débutant');
+  // Recommandations au-dessus des panneaux repliés.
+  expect((await recs.boundingBox())!.y).toBeLessThan((await stats.boundingBox())!.y);
+});
