@@ -1,15 +1,63 @@
 import { Link, useParams } from 'react-router-dom';
 import { ALL_LESSONS, COURSES, findLesson } from '../../learning/lessons';
 import { getLessonProgress } from '../../storage/repo';
+import { Fold } from '../../ui/Fold';
 import { useData } from '../../ui/useData';
+import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
 import { LessonPlayer } from './LessonPlayer';
 
 export function LessonsPage() {
   const { data: progress } = useData(getLessonProgress);
+  const phone = useMediaQuery(PHONE_QUERY);
+  // Téléphone : un module par section repliable ; celui où tu en es est ouvert.
+  const current = COURSES.find((c) => c.lessons.some((l) => progress?.get(l.id)?.status === 'in-progress'))
+    ?? COURSES.find((c) => c.lessons.some((l) => progress?.get(l.id)?.status !== 'done'));
+  const list = (course: (typeof COURSES)[number]) => (
+    <ol className="lesson-list">
+      {course.lessons.map((l) => {
+        const p = progress?.get(l.id);
+        const status = p?.status === 'done' ? `Terminée · ${p.correct}/${p.total} du premier coup` : p ? 'En cours' : `${l.minutes} min`;
+        return (
+          <li key={l.id}>
+            <Link to={`/lecons/${l.id}`} className={`lesson-link${p?.status === 'done' ? ' done' : ''}`}>
+              <span className="lesson-check" aria-hidden="true">{p?.status === 'done' ? '✓' : ''}</span>
+              <span className="lesson-title">
+                <strong>{l.title}</strong>
+                <span className="muted small">{l.summary}</span>
+              </span>
+              <span className="muted small lesson-status">{status}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
+  if (phone) {
+    return (
+      <div className="page phone-stack">
+        <h1 className="title-in-topbar">Leçons</h1>
+        {COURSES.map((course) => {
+          const done = course.lessons.filter((l) => progress?.get(l.id)?.status === 'done').length;
+          return (
+            <Fold
+              key={course.id}
+              className="course-fold"
+              testId={`course-${course.id}`}
+              defaultOpen={course === current}
+              title={<><span className="course-module">{course.module}</span>{course.title}</>}
+              summary={`${done} / ${course.lessons.length}`}
+            >
+              {list(course)}
+            </Fold>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div className="page page-wide">
-      <h1>Leçons</h1>
-      <p className="lead">Chaque leçon explique, démontre, puis te fait pratiquer. Une notion n’est validée que si tu réussis ses exercices.</p>
+      <h1 className="title-in-topbar">Leçons</h1>
+      <p className="lead page-intro">Chaque leçon explique, démontre, puis te fait pratiquer. Une notion n’est validée que si tu réussis ses exercices.</p>
       {COURSES.map((course) => {
         const done = course.lessons.filter((l) => progress?.get(l.id)?.status === 'done').length;
         return (
@@ -24,24 +72,7 @@ export function LessonsPage() {
                 {done} / {course.lessons.length} terminées
               </span>
             </div>
-            <ol className="lesson-list">
-              {course.lessons.map((l) => {
-                const p = progress?.get(l.id);
-                const status = p?.status === 'done' ? `Terminée · ${p.correct}/${p.total} du premier coup` : p ? 'En cours' : `${l.minutes} min`;
-                return (
-                  <li key={l.id}>
-                    <Link to={`/lecons/${l.id}`} className={`lesson-link${p?.status === 'done' ? ' done' : ''}`}>
-                      <span className="lesson-check" aria-hidden="true">{p?.status === 'done' ? '✓' : ''}</span>
-                      <span className="lesson-title">
-                        <strong>{l.title}</strong>
-                        <span className="muted small">{l.summary}</span>
-                      </span>
-                      <span className="muted small lesson-status">{status}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
+            {list(course)}
           </section>
         );
       })}

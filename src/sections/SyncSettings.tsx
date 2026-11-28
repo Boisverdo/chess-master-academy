@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatSyncTime, useSync } from '../sync/useSync';
 import { ConfirmModal } from '../ui/Modal';
+import { Fold } from '../ui/Fold';
 
 /**
  * Synchronisation entre appareils par Google Drive (facultative, avec consentement explicite).
@@ -30,8 +31,7 @@ export function SyncSettings() {
   const linked = view.status !== 'off' && view.status !== 'unconfigured';
 
   return (
-    <section className="panel settings" data-testid="sync-panel">
-      <h2 className="panel-title">Synchronisation entre appareils</h2>
+    <Fold title="Synchronisation entre appareils" summary={linked ? 'activée' : 'Google Drive, facultatif'} defaultOpen={linked} className="settings" testId="sync-panel">
 
       {view.status === 'unconfigured' && (
         <p className="muted small">La synchronisation par Google Drive n’est pas encore configurée pour cette installation de l’application. En attendant, utilise <em>Télécharger une sauvegarde</em> et <em>Restaurer une sauvegarde</em> ci-dessous.</p>
@@ -98,6 +98,6 @@ export function SyncSettings() {
           void run(() => manager.disconnect(del));
         }}
       />
-    </section>
+    </Fold>
   );
 }

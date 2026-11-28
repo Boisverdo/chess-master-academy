@@ -188,23 +188,23 @@ export function RushTrainer() {
       )}
       <section className="panel">
         <h2 className="panel-title">Choisis ta course</h2>
-        <p>
+        <p className="rush-rules">
           Des exercices tactiques de plus en plus difficiles, à résoudre vite. Un mauvais coup compte comme une erreur et passe à l’exercice suivant ; à la {RUSH_MAX_ERRORS}e erreur, la série s’arrête.
         </p>
         <div className="card-grid">
           {MODES.map((m) => {
             const r = data.records[m];
             return (
-              <div key={m} className="card">
+              <div key={m} className="card rush-card">
                 <span className="card-title">{RUSH_MODES[m].label}</span>
-                <span className="small">{RUSH_MODES[m].detail}</span>
+                <span className="small rush-detail">{RUSH_MODES[m].detail}</span>
                 <span className="muted small" data-testid={`rush-best-${m}`}>{r.runs ? `Record : ${r.best} · ${r.runs} série${r.runs > 1 ? 's' : ''}` : 'Pas encore de série'}</span>
                 <button type="button" className="btn btn-primary btn-small" onClick={() => start(m)} data-testid={`rush-start-${m}`}>Commencer</button>
               </div>
             );
           })}
         </div>
-        <p className="muted small">
+        <p className="muted small footnote">
           La difficulté démarre sous ta cote d’exercices ({data.rating}, estimation interne) puis monte à chaque réussite. Ces séries ne modifient pas ta cote : sous la pression du temps, elles mesurent ta vitesse, pas ta compréhension.
         </p>
       </section>

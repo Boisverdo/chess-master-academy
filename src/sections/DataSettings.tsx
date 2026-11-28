@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { exportBackup, importBackup, resetAll } from '../storage/repo';
 import { ConfirmModal } from '../ui/Modal';
+import { Fold } from '../ui/Fold';
 
 /** Sauvegarde, restauration et effacement des données du joueur. */
 export function DataSettings() {
@@ -31,8 +32,7 @@ export function DataSettings() {
   };
 
   return (
-    <section className="panel settings">
-      <h2 className="panel-title">Mes données</h2>
+    <Fold title="Mes données" summary="sauvegarde, restauration" className="settings">
       <p className="muted small">Ton profil, tes leçons et tes exercices sont enregistrés sur cet appareil (et dans ton Google Drive si la synchronisation est activée). Sans synchronisation, fais une sauvegarde de temps en temps : vider les données du navigateur les effacerait.</p>
       <div className="row">
         <button type="button" className="btn" onClick={doExport}>Télécharger une sauvegarde</button>
@@ -56,6 +56,6 @@ export function DataSettings() {
           setMessage({ tone: 'ok', text: 'Toutes les données ont été effacées.' });
         }}
       />
-    </section>
+    </Fold>
   );
 }

@@ -210,7 +210,7 @@ function PuzzleReplay({ id, position, onNext }: { id: string; position: string; 
           <PlayableBoard fen={walk ? walk.step.fen : fen} orientation={run.player === 'w' ? 'white' : 'black'} interactive={phase === 'thinking'} shapes={walk?.step.shapes} lastMove={walk ? walk.step.lastMove : last} syncKey={sync} onMove={onMove} />
         </div>
         <div className="lesson-text">
-          <p className="eyebrow">Exercice {id} · difficulté {run.puzzle.rating}</p>
+          <p className="pills puzzle-meta" data-puzzle-id={id}><span className="pill">Exercice <strong>{id}</strong></span><span className="pill">Difficulté <strong>{run.puzzle.rating}</strong></span></p>
           <h2>{phase === 'opponent' && run.cursor <= 1 && !last ? 'L’adversaire joue…' : `Trait aux ${run.player === 'w' ? 'Blancs' : 'Noirs'}`}</h2>
           <p className="muted">Prends ton temps : ici, pas de pendule.</p>
           {message && <div className={`feedback ${message.tone}`} role="status" data-testid="review-feedback">{message.text}</div>}

@@ -14,7 +14,7 @@
 .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 8px; }
 .level-grid .choice { display: grid; gap: 2px; }
 
-.clock { padding: 8px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-variant-numeric: tabular-nums; font-weight: 600; }
+.clock { padding: 8px 12px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--border); font-variant-numeric: tabular-nums; font-weight: 600; }
 .clock.running { border-color: var(--accent); background: var(--accent-soft); }
 .clock.low.running { border-color: var(--danger); color: var(--danger); }
 
@@ -29,7 +29,7 @@
 .eval-bar.flipped { flex-direction: column; }
 .eval-white { background: #f2f2f2; transition: height 0.25s ease; }
 .eval-label { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) rotate(-90deg); font-size: 10px; font-weight: 700; text-align: center; color: #888; white-space: nowrap; }
-.eval-graph { width: 100%; height: 120px; display: block; cursor: pointer; background: #3a3f4b; border-radius: 6px; }
+.eval-graph { width: 100%; height: 120px; display: block; cursor: pointer; background: #3a3f4b; border-radius: var(--r-xs); }
 .eval-area { fill: #f2f2f2; }
 .eval-line { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .eval-mid { stroke: rgba(128, 128, 128, 0.6); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
@@ -57,19 +57,18 @@
 .habit-list li.recurrent .badge { background: color-mix(in srgb, var(--c-mistake) 18%, transparent); color: var(--c-mistake); }
 .drill { margin-bottom: 16px; }
 
-.text-input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; max-width: 320px; }
+.text-input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px 10px; max-width: 320px; }
 .check.consent { align-items: flex-start; }
 .check.consent input { margin-top: 3px; flex: none; }
 .found { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 .month-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 12px; max-height: 220px; overflow-y: auto; margin-bottom: 8px; }
 .month-list .check { margin-bottom: 6px; }
 .inline-field { display: inline-flex; gap: 6px; align-items: center; }
-.inline-field select { font: inherit; padding: 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.inline-field select { font: inherit; padding: 6px; border-radius: var(--r-xs); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 
 /* ---------- Phase 6 : progression ---------- */
 .chart { margin: 0; }
 .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-.chart-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .chart-wrap { position: relative; }
 .chart-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
 .chart-grid { stroke: var(--border); stroke-width: 1; }
@@ -79,10 +78,10 @@
 .chart-area { fill: var(--accent); opacity: 0.1; }
 .chart-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .chart-cross { stroke: var(--muted); stroke-width: 1; }
-.chart-tip { position: absolute; top: 0; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; display: grid; font-size: 0.8rem; pointer-events: none; box-shadow: var(--shadow); white-space: nowrap; }
+.chart-tip { position: absolute; top: 0; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xs); padding: 4px 8px; display: grid; font-size: 0.8rem; pointer-events: none; box-shadow: var(--shadow); white-space: nowrap; }
 .chart-table { max-height: 220px; display: block; overflow-y: auto; }
 .badge-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.badge-list li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; opacity: 0.75; }
+.badge-list li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: var(--r-sm); opacity: 0.75; }
 .badge-list li > span:last-child { display: grid; gap: 4px; }
 .badge-list li.earned { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
 .badge-icon { font-size: 1.3rem; color: var(--accent); }

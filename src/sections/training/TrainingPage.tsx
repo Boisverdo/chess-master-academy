@@ -12,8 +12,8 @@ export function TrainingPage() {
   const tab: Tab = TABS.some(([k]) => k === raw) ? (raw as Tab) : 'course';
   return (
     <div className="page page-wide">
-      <h1>Entraînement ciblé</h1>
-      <p className="lead">Trois façons de t’entraîner en plus des leçons : la vitesse tactique, les finales à connaître par cœur, et tes propres erreurs.</p>
+      <h1 className="title-in-topbar">Entraînement ciblé</h1>
+      <p className="lead page-intro">Trois façons de t’entraîner en plus des leçons : la vitesse tactique, les finales à connaître par cœur, et tes propres erreurs.</p>
       <div className="tabs" role="tablist">
         {TABS.map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab${tab === k ? ' active' : ''}`} onClick={() => setParams({ mode: k }, { replace: true })} data-testid={`training-tab-${k}`}>

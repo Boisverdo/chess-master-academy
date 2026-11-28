@@ -8,14 +8,15 @@ import { disconnectIntegration, existingExternalIds, getIntegration, saveGameRec
 import { Modal } from '../../ui/Modal';
 import { AutoImportPanel, BatchAnalysisPanel, errText, SummaryLine, toggle } from '../integrations/shared';
 import { useData } from '../../ui/useData';
+import { Fold } from '../../ui/Fold';
 
 
 export function ChessComPage() {
   const { data: integration } = useData(() => getIntegration().then((i) => i ?? null));
   return (
     <div className="page page-wide">
-      <h1>Chess.com et mes parties</h1>
-      <p className="lead">Importe tes parties publiques Chess.com pour que ton entraîneur les analyse. Cette liaison est facultative : tout le reste de l’application fonctionne sans elle.</p>
+      <h1 className="title-in-topbar">Chess.com et mes parties</h1>
+      <p className="lead page-intro">Importe tes parties publiques Chess.com pour que ton entraîneur les analyse. Cette liaison est facultative : tout le reste de l’application fonctionne sans elle.</p>
       {integration === undefined ? <p className="muted">Chargement…</p> : integration === null ? <Connect /> : <Connected integration={integration} />}
     </div>
   );
@@ -79,8 +80,7 @@ function Connect() {
           </div>
         )}
       </section>
-      <section className="panel">
-        <h2 className="panel-title">Ce que fait (et ne fait pas) cette liaison</h2>
+      <Fold title="Ce que fait (et ne fait pas) cette liaison" summary="lecture seule, sans mot de passe">
         <ul>
           <li><strong>Lecture seule</strong> : l’API publique de Chess.com ne permet aucune action sur ton compte.</li>
           <li><strong>Aucun mot de passe</strong> : ni Chess.com, ni Google. Ton seul pseudo suffit, car les parties sont publiques.</li>
@@ -89,7 +89,7 @@ function Connect() {
           <li><strong>Requêtes une par une</strong>, conformément aux règles de Chess.com ; les mois déjà téléchargés ne sont pas redemandés.</li>
         </ul>
         <p className="muted small">Autre possibilité, sans aucune requête : télécharge tes parties au format PGN depuis l’historique de Chess.com, puis importe le fichier dans <Link to="/analyse">Analyse des parties</Link>.</p>
-      </section>
+      </Fold>
     </div>
   );
 }

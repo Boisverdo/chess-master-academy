@@ -9,13 +9,14 @@ import { disconnectIntegration, existingExternalIds, getLichessIntegration, save
 import { Modal } from '../../ui/Modal';
 import { useData } from '../../ui/useData';
 import { AutoImportPanel, BatchAnalysisPanel, errText, SummaryLine, toggle } from '../integrations/shared';
+import { Fold } from '../../ui/Fold';
 
 export function LichessPage() {
   const { data: integration } = useData(() => getLichessIntegration().then((i) => i ?? null));
   return (
     <div className="page page-wide">
-      <h1>Lichess et mes parties</h1>
-      <p className="lead">Importe tes parties publiques Lichess pour que ton entraîneur les analyse. Cette liaison est facultative : tout le reste de l’application fonctionne sans elle.</p>
+      <h1 className="title-in-topbar">Lichess et mes parties</h1>
+      <p className="lead page-intro">Importe tes parties publiques Lichess pour que ton entraîneur les analyse. Cette liaison est facultative : tout le reste de l’application fonctionne sans elle.</p>
       {integration === undefined ? <p className="muted">Chargement…</p> : integration === null ? <Connect /> : <Connected integration={integration} />}
     </div>
   );
@@ -77,8 +78,7 @@ function Connect() {
           </div>
         )}
       </section>
-      <section className="panel">
-        <h2 className="panel-title">Ce que fait (et ne fait pas) cette liaison</h2>
+      <Fold title="Ce que fait (et ne fait pas) cette liaison" summary="lecture seule, sans mot de passe">
         <ul>
           <li><strong>Lecture seule</strong> : l’application ne lit que tes données publiques ; elle ne peut rien faire sur ton compte.</li>
           <li><strong>Aucun mot de passe, aucune connexion à ton compte</strong> : ton pseudo suffit, car tes parties sont publiques sur Lichess.</li>
@@ -86,7 +86,7 @@ function Connect() {
           <li><strong>Une requête à la fois</strong>, conformément aux règles de Lichess (et une minute de pause si Lichess le demande).</li>
         </ul>
         <p className="muted small">Autre possibilité, sans aucune requête : télécharge tes parties au format PGN depuis ton profil Lichess, puis importe le fichier dans <Link to="/analyse">Analyse des parties</Link>.</p>
-      </section>
+      </Fold>
     </div>
   );
 }

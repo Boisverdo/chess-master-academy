@@ -137,7 +137,7 @@ test('téléphone à l’horizontale : échiquier et coups côte à côte, sans 
 test('téléphone : « Exercice suivant » toujours à portée de pouce, puis remonte en haut du nouvel exercice', async ({ page }) => {
   await page.goto('./#/tactiques');
   await page.getByRole('button', { name: 'Voir la solution' }).click();
-  const id = await page.locator('.eyebrow', { hasText: 'Exercice' }).textContent();
+  const id = await page.locator('.puzzle-meta').getAttribute('data-puzzle-id');
   // Le bouton est visible dès le verdict, puis reste collé en bas de l'écran pendant la lecture de la solution.
   const next = page.getByTestId('next-puzzle');
   const visible = async () => {
@@ -152,7 +152,7 @@ test('téléphone : « Exercice suivant » toujours à portée de pouce, puis re
   expect(await visible()).toBe(true);
   expect((await next.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await next.tap();
-  await expect(page.locator('.eyebrow', { hasText: 'Exercice' })).not.toHaveText(id!);
+  await expect(page.locator('.puzzle-meta')).not.toHaveAttribute('data-puzzle-id', id!);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
@@ -256,4 +256,30 @@ test('téléphone : « Mon apprentissage » — la séance d’abord, le reste r
   await expect(page.getByTestId('profile-level')).toHaveText('Débutant');
   // Recommandations au-dessus des panneaux repliés.
   expect((await recs.boundingBox())!.y).toBeLessThan((await stats.boundingBox())!.y);
+});
+
+test('téléphone : leçons et ouvertures en sections repliables, réglages de partie compacts', async ({ page }) => {
+  // Leçons : un module par section ; le premier module à faire est ouvert, les autres repliés.
+  await page.goto('./#/lecons');
+  const regles = page.getByTestId('course-regles');
+  await expect(regles).toHaveAttribute('open', '');
+  await expect(regles.locator('summary')).toContainText('0 / ');
+  await expect(page.getByTestId('course-finales')).not.toHaveAttribute('open', '');
+  await page.getByTestId('course-finales').locator('summary').tap();
+  await expect(page.getByRole('link', { name: /Les mats élémentaires/ })).toBeVisible();
+
+  // Ouvertures : Blancs ouverts, Noirs repliés ; la description longue n'est pas affichée.
+  await page.goto('./#/ouvertures');
+  await expect(page.getByTestId('openings-white')).toHaveAttribute('open', '');
+  await expect(page.getByTestId('openings-black')).not.toHaveAttribute('open', '');
+  await expect(page.locator('.opening-summary').first()).toBeHidden();
+
+  // Jouer : description du niveau choisi seulement, bouton « Commencer » toujours à portée de pouce.
+  await page.goto('./#/jouer');
+  await expect(page.locator('.level-grid .choice .muted').first()).toBeHidden();
+  await expect(page.locator('.level-desc')).toBeVisible();
+  const start = (await page.getByTestId('start-game').boundingBox())!;
+  const bar = (await page.locator('.tabbar').boundingBox())!;
+  expect(start.y + start.height).toBeLessThanOrEqual(bar.y + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });

@@ -135,7 +135,6 @@ function Explore() {
  * La barre d'onglets du bas et le menu ☰ remplacent la grille « Explorer ».
  */
 function PhoneDashboard({ v }: { v: HomeView }) {
-  const reached = v.objectives.filter((o) => o.done >= o.target).length;
   return (
     <div className="page home-phone">
       <h1 className="home-phone-title">
@@ -144,10 +143,9 @@ function PhoneDashboard({ v }: { v: HomeView }) {
 
       <details className="home-progress" data-testid="home-progress">
         <summary>
-          <span className="home-progress-sum">
-            <span><strong data-testid="home-streak-sum">{v.streak}</strong> j de série{v.activeToday ? ' ✓' : ''}</span>
-            <span>Cote <strong>{v.rating ?? '—'}</strong></span>
-            <span>Objectifs <strong>{reached}/{v.objectives.length}</strong></span>
+          <span className="home-progress-sum pills">
+            <span className="pill pill-accent">Série <strong data-testid="home-streak-sum">{v.streak}</strong> j{v.activeToday ? ' ✓' : ''}</span>
+            <span className="pill">Cote <strong>{v.rating ?? '—'}</strong></span>
           </span>
           <span className="home-progress-label">Ma progression</span>
         </summary>

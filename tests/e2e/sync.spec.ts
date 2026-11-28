@@ -79,6 +79,8 @@ async function makeDevice(context: BrowserContext, drive: FakeDrive, tokenSecond
 async function connect(page: Page) {
   await page.goto('./#/parametres');
   const panel = page.getByTestId('sync-panel');
+  // Sur téléphone, la section est repliée tant que la synchronisation n'est pas activée : on l'ouvre.
+  if (await panel.evaluate((e) => e instanceof HTMLDetailsElement && !e.open)) await panel.locator('summary').click();
   await expect(panel).toContainText('aucun');
   await expect(page.getByTestId('sync-connect')).toBeDisabled();
   await page.getByTestId('sync-consent').check();
@@ -133,7 +135,7 @@ test('deux appareils : la progression passe de l’un à l’autre, dans les deu
   await expect(phone.getByTestId('puzzle-prompt')).toContainText('mat en 1');
   await phone.getByTestId('board').scrollIntoViewIfNeeded();
   await phone.waitForTimeout(600); // le coup de l'adversaire est joué avec une animation
-  const id = (await phone.locator('.eyebrow', { hasText: 'Exercice' }).textContent())!.match(/Exercice (\S+)/)![1]!;
+  const id = (await phone.locator('.puzzle-meta').getAttribute('data-puzzle-id'))!;
   const solution = puzzles.find((p) => p.id === id)!.moves.split(' ');
   const before = await countAttempts(phone);
   await clickMove(phone, solution[1]!.slice(0, 4));

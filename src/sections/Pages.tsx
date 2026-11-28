@@ -32,7 +32,7 @@ export function SettingsPage() {
   const { settings, update } = useSettings();
   return (
     <div className="page">
-      <h1>Paramètres</h1>
+      <h1 className="title-in-topbar">Paramètres</h1>
       <section className="panel settings">
         <label className="field">
           <span>Notation des coups</span>

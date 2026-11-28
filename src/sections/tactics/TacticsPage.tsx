@@ -9,6 +9,7 @@ import { db } from '../../storage/db';
 import { themeStats, weakThemes } from '../../storage/learning';
 import { getProfile, recordPuzzle } from '../../storage/repo';
 import { scrollToTop } from '../../ui/scroll';
+import { Fold } from '../../ui/Fold';
 import { useData } from '../../ui/useData';
 import { useWalkthrough, WalkthroughPanel } from './SolutionWalkthrough';
 
@@ -161,8 +162,8 @@ export function TacticsPage() {
     <div className="page page-wide tactics-page">
       <div className="tactics-head">
         <h1>Exercices tactiques</h1>
-        <div className="rating-chip" title="Cote interne calculée sur tes exercices. Ce n’est pas un classement Elo officiel.">
-          Cote d’exercices : <strong data-testid="tactic-rating">{rating}</strong> <span className="muted small">(estimation)</span>
+        <div className="pill pill-accent rating-chip" title="Cote interne calculée sur tes exercices (estimation). Ce n’est pas un classement Elo officiel.">
+          Cote <strong data-testid="tactic-rating">{rating}</strong> <span className="small">estimation</span>
         </div>
       </div>
       {!ctx.profile && (
@@ -201,8 +202,9 @@ export function TacticsPage() {
             <PlayableBoard fen={walk ? walk.step.fen : fen} orientation={run.player === 'w' ? 'white' : 'black'} interactive={phase === 'thinking'} shapes={walk ? walk.step.shapes : hintShapes} lastMove={walk ? walk.step.lastMove : last} syncKey={sync} onMove={onMove} />
           </div>
           <div className="lesson-text">
-            <p className="eyebrow">
-              Exercice {run.puzzle.id} · difficulté {run.puzzle.rating}
+            <p className="pills puzzle-meta" data-puzzle-id={run.puzzle.id}>
+              <span className="pill">Exercice <strong>{run.puzzle.id}</strong></span>
+              <span className="pill">Difficulté <strong>{run.puzzle.rating}</strong></span>
             </p>
             <h2 data-testid="puzzle-prompt">
               {phase === 'opponent' && run.cursor === 0 ? 'L’adversaire joue…' : `Les ${playerName} jouent ${isMate ? `et font ${themeLabel(isMate).toLowerCase()}` : 'et gagnent'}`}
@@ -216,7 +218,7 @@ export function TacticsPage() {
 
             {phase === 'thinking' && (
               <div className="hint-box">
-                {hints === 0 && <p className="muted">Prends le temps de regarder : quelles pièces sont attaquées ? Quels échecs as-tu ?</p>}
+                {hints === 0 && <p className="muted page-intro">Prends le temps de regarder : quelles pièces sont attaquées ? Quels échecs as-tu ?</p>}
                 {hints >= 1 && info[0] && (
                   <p>
                     <strong>Indice 1 — Motif : {info.map((i) => i!.label).join(', ')}.</strong> {info[0].idea} <em>{info[0].question}</em>
@@ -269,8 +271,7 @@ function fenAfterPlayerMove(run: PuzzleRun): string {
 function ThemeStatsPanel({ stats }: { stats: ReturnType<typeof themeStats> }) {
   if (!stats.length) return null;
   return (
-    <section className="panel">
-      <h2 className="panel-title">Tes résultats par thème (30 derniers essais, sans indice)</h2>
+    <Fold title="Tes résultats par thème (30 derniers essais, sans indice)" summary={`${stats.length} thème${stats.length > 1 ? 's' : ''}`} testId="theme-stats">
       <ul className="stat-list">
         {stats.map((s) => (
           <li key={s.theme}>
@@ -280,6 +281,6 @@ function ThemeStatsPanel({ stats }: { stats: ReturnType<typeof themeStats> }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Fold>
   );
 }

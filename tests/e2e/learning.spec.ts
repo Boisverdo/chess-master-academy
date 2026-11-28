@@ -80,7 +80,7 @@ test('exercice de coordonnées : clic sur une case', async ({ page }) => {
 test('exercice tactique : indice, résolution et explication factuelle', async ({ page }) => {
   await page.goto('./#/tactiques?theme=mat-en-1');
   await expect(page.getByTestId('puzzle-prompt')).toContainText('font mat en 1');
-  const id = (await page.locator('.eyebrow', { hasText: 'Exercice' }).textContent())!.match(/Exercice (\S+)/)![1]!;
+  const id = (await page.locator('.puzzle-meta').getAttribute('data-puzzle-id'))!;
   const solution = puzzles.find((p) => p.id === id)!.moves.split(' ');
   await page.getByTestId('hint').click();
   // Un exercice peut avoir plusieurs thèmes (ex. « Mat en 1, Sacrifice »).

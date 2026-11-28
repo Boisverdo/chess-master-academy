@@ -46,8 +46,8 @@ export function PlayPage() {
   if (!running) {
     return (
       <div className="page">
-        <h1>Jouer contre l’ordinateur</h1>
-        <p className="lead">L’ordinateur utilise le moteur Stockfish, réglé selon le niveau choisi. Il ne joue que des coups légaux.</p>
+        <h1 className="title-in-topbar">Jouer contre l’ordinateur</h1>
+        <p className="lead page-intro">L’ordinateur utilise le moteur Stockfish, réglé selon le niveau choisi. Il ne joue que des coups légaux.</p>
         <section className="panel setup">
           <h2 className="panel-title">Position de départ</h2>
           <label className="field">
@@ -72,6 +72,7 @@ export function PlayPage() {
               </button>
             ))}
           </div>
+          <p className="muted small level-desc">{LEVELS.find((l) => l.id === setup.level)?.description}</p>
           <h2 className="panel-title">Cadence</h2>
           <div className="chips">
             {TIMES.map((t) => (
@@ -88,14 +89,16 @@ export function PlayPage() {
             <input type="checkbox" checked={setup.training} onChange={(e) => setSetup({ ...setup, training: e.target.checked })} />
             <span>Partie d’entraînement : annulation de coup et indices autorisés</span>
           </label>
-          <button
-            type="button"
-            className="btn btn-primary btn-large"
-            data-testid="start-game"
-            onClick={() => setRunning({ setup, userColor: setup.color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : setup.color })}
-          >
-            Commencer la partie
-          </button>
+          <div className="next-bar">
+            <button
+              type="button"
+              className="btn btn-primary btn-large"
+              data-testid="start-game"
+              onClick={() => setRunning({ setup, userColor: setup.color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : setup.color })}
+            >
+              Commencer la partie
+            </button>
+          </div>
         </section>
       </div>
     );

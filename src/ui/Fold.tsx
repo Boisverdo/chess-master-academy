@@ -6,8 +6,10 @@ import { PHONE_QUERY, useMediaQuery } from './useMediaQuery';
  * Téléphone : un `details` dont le résumé montre le titre et, à droite, l'essentiel en quelques mots
  * (ex. « 3 / 12 ») ; un toucher l'ouvre. Ordinateur : le panneau habituel, inchangé.
  */
-export function Fold({ title, summary, children, testId, className = '' }: {
-  title: string;
+export function Fold({ title, summary, children, testId, className = '', defaultOpen = false }: {
+  title: ReactNode;
+  /** Ouvert au premier affichage (téléphone). */
+  defaultOpen?: boolean;
   summary?: ReactNode;
   children: ReactNode;
   testId?: string;
@@ -23,7 +25,7 @@ export function Fold({ title, summary, children, testId, className = '' }: {
     );
   }
   return (
-    <details className={`panel fold ${className}`} data-testid={testId}>
+    <details className={`panel fold ${className}`} data-testid={testId} open={defaultOpen || undefined}>
       <summary>
         <span className="fold-title">{title}</span>
         {summary !== undefined && <span className="fold-summary">{summary}</span>}

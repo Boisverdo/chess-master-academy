@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { findOpening, OPENINGS, sanList } from '../../learning/openings';
 import type { Opening } from '../../learning/openings/types';
 import { db, type OpeningProgress } from '../../storage/db';
+import { Fold } from '../../ui/Fold';
 import { useData } from '../../ui/useData';
 import { LineViewer } from './LineViewer';
 import { OpeningTrainer } from './OpeningTrainer';
@@ -18,28 +19,32 @@ function reviewLabel(p: OpeningProgress | undefined): { text: string; due: boole
 
 export function OpeningsPage() {
   const { data: progress } = useData(loadProgress);
-  const group = (side: Opening['side'], title: string) => (
-    <section className="panel">
-      <h2 className="panel-title">{title}</h2>
-      <div className="card-grid">
-        {OPENINGS.filter((o) => o.side === side).map((o) => {
-          const r = reviewLabel(progress?.get(o.id));
-          return (
-            <Link key={o.id} to={`/ouvertures/${o.id}`} className="card">
-              <span className="card-title">{o.name}</span>
-              <span className="muted small">{o.eco}</span>
-              <span className="small">{o.summary}</span>
-              <span className={`badge${r.due ? ' badge-due' : ''}`}>{r.text}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  );
+  const group = (side: Opening['side'], title: string) => {
+    const list = OPENINGS.filter((o) => o.side === side);
+    const due = list.filter((o) => reviewLabel(progress?.get(o.id)).due).length;
+    // Téléphone : section repliable (celle des Blancs ouverte), cartes réduites au nom et à l'état de révision.
+    return (
+      <Fold title={title} summary={due ? `${due} à réviser` : `${list.length} ouvertures`} defaultOpen={side === 'white'} testId={`openings-${side}`}>
+        <div className="card-grid">
+          {list.map((o) => {
+            const r = reviewLabel(progress?.get(o.id));
+            return (
+              <Link key={o.id} to={`/ouvertures/${o.id}`} className="card opening-card">
+                <span className="card-title">{o.name}</span>
+                <span className="muted small opening-eco">{o.eco}</span>
+                <span className="small opening-summary">{o.summary}</span>
+                <span className={`badge${r.due ? ' badge-due' : ''}`}>{r.text}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </Fold>
+    );
+  };
   return (
-    <div className="page page-wide">
-      <h1>Ouvertures</h1>
-      <p className="lead">Comprendre les idées avant de mémoriser les coups. Chaque ouverture se révise selon une répétition espacée.</p>
+    <div className="page page-wide openings-page">
+      <h1 className="title-in-topbar">Ouvertures</h1>
+      <p className="lead page-intro">Comprendre les idées avant de mémoriser les coups. Chaque ouverture se révise selon une répétition espacée.</p>
       {group('white', 'Pour les Blancs')}
       {group('black', 'Pour les Noirs')}
     </div>

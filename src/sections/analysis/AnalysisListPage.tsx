@@ -4,6 +4,7 @@ import { exportPgn, importPgn } from '../../core/pgn';
 import type { GameRecord } from '../../storage/db';
 import { listGames, saveGameRecord } from '../../storage/repo';
 import { useData } from '../../ui/useData';
+import { Fold } from '../../ui/Fold';
 
 const SOURCE_LABELS: Record<GameRecord['source'], string> = { ia: 'Contre l’ordinateur', import: 'Importée', echiquier: 'Échiquier', chesscom: 'Chess.com', lichess: 'Lichess' };
 
@@ -37,12 +38,11 @@ export function AnalysisListPage() {
   };
 
   return (
-    <div className="page page-wide">
-      <h1>Analyse des parties</h1>
-      <p className="lead">Chaque coup est évalué par Stockfish, puis expliqué par l’entraîneur dans un langage clair. Les chiffres viennent toujours d’un calcul réel.</p>
+    <div className="page page-wide analysis-list">
+      <h1 className="title-in-topbar">Analyse des parties</h1>
+      <p className="lead page-intro">Chaque coup est évalué par Stockfish, puis expliqué par l’entraîneur dans un langage clair. Les chiffres viennent toujours d’un calcul réel.</p>
       <div className="two-cols">
-        <section className="panel">
-          <h2 className="panel-title">Importer une partie (PGN)</h2>
+        <Fold title="Importer une partie (PGN)" summary="coller ou choisir un fichier" defaultOpen={!games?.length} className="import-fold" testId="analysis-import-panel">
           <label className="field">
             <span>Colle une ou plusieurs parties au format PGN :</span>
             <textarea rows={7} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} data-testid="analysis-import" placeholder={'[White "…"]\n\n1. e4 e5 2. Nf3 …'} />
@@ -53,7 +53,7 @@ export function AnalysisListPage() {
           </label>
           <button type="button" className="btn btn-primary" disabled={!text.trim()} onClick={doImport} data-testid="analysis-import-confirm">Importer</button>
           {message && <p className="muted" role="status">{message}</p>}
-        </section>
+        </Fold>
         <section className="panel">
           <h2 className="panel-title">Mes parties</h2>
           {!games?.length ? (

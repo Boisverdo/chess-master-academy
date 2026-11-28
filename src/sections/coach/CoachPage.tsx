@@ -13,15 +13,15 @@ export function CoachPage() {
   useEffect(() => {
     if (data && drillId === null && data.drillsDue[0]) setDrillId(data.drillsDue[0].id);
   }, [data, drillId]);
-  if (!data) return <div className="page"><h1>Mon entraîneur</h1><p className="muted">Chargement…</p></div>;
+  if (!data) return <div className="page"><h1 className="title-in-topbar">Mon entraîneur</h1><p className="muted">Chargement…</p></div>;
   const recs = data.profile
     ? recommend({ level: data.profile.level, lessons: data.lessons, openings: data.openings, themeStats: data.stats, now: Date.now(), habits: data.habits, drillsDue: data.drillsDue.length })
     : [];
 
   return (
     <div className="page page-wide">
-      <h1>Mon entraîneur</h1>
-      <p className="lead">Ton entraîneur suit tes leçons, tes exercices et tes parties analysées. Il ne conclut à une habitude qu’après l’avoir vue dans au moins 3 de tes 10 dernières parties.</p>
+      <h1 className="title-in-topbar">Mon entraîneur</h1>
+      <p className="lead page-intro">Ton entraîneur suit tes leçons, tes exercices et tes parties analysées. Il ne conclut à une habitude qu’après l’avoir vue dans au moins 3 de tes 10 dernières parties.</p>
       {!data.profile && (
         <p className="notice">Commence par l’<Link to="/evaluation">évaluation initiale</Link> : ton programme sera adapté à ton niveau.</p>
       )}
