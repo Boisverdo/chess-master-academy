@@ -134,13 +134,24 @@ test('téléphone à l’horizontale : échiquier et coups côte à côte, sans 
   expect(moves!.x).toBeGreaterThan(board!.x + board!.width - 1); // à droite de l'échiquier
 });
 
-test('téléphone : « Exercice suivant » remonte en haut du nouvel exercice', async ({ page }) => {
+test('téléphone : « Exercice suivant » toujours à portée de pouce, puis remonte en haut du nouvel exercice', async ({ page }) => {
   await page.goto('./#/tactiques');
   await page.getByRole('button', { name: 'Voir la solution' }).click();
   const id = await page.locator('.eyebrow', { hasText: 'Exercice' }).textContent();
-  await page.getByTestId('next-puzzle').scrollIntoViewIfNeeded();
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
-  await page.getByTestId('next-puzzle').tap();
+  // Le bouton est visible dès le verdict, puis reste collé en bas de l'écran pendant la lecture de la solution.
+  const next = page.getByTestId('next-puzzle');
+  const visible = async () => {
+    const b = (await next.boundingBox())!;
+    const h = page.viewportSize()!.height;
+    return b.y >= 0 && b.y + b.height <= h + 1;
+  };
+  await expect(page.getByTestId('feedback')).toBeVisible();
+  expect(await visible()).toBe(true);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  expect(await visible()).toBe(true);
+  expect((await next.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await next.tap();
   await expect(page.locator('.eyebrow', { hasText: 'Exercice' })).not.toHaveText(id!);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });

@@ -208,6 +208,11 @@ export function TacticsPage() {
               {phase === 'opponent' && run.cursor === 0 ? 'L’adversaire joue…' : `Les ${playerName} jouent ${isMate ? `et font ${themeLabel(isMate).toLowerCase()}` : 'et gagnent'}`}
             </h2>
             {message && <div className={`feedback ${message.tone}`} role="status" data-testid="feedback">{message.text}</div>}
+            {(phase === 'solved' || phase === 'failed') && (
+              <div className="next-bar">
+                <button type="button" className="btn btn-primary" onClick={() => { nextPuzzle(); scrollToTop(); }} data-testid="next-puzzle">Exercice suivant</button>
+              </div>
+            )}
 
             {phase === 'thinking' && (
               <div className="hint-box">
@@ -244,7 +249,6 @@ export function TacticsPage() {
                     Cote d’exercices : {result.before} → <strong>{result.rating}</strong>
                   </p>
                 )}
-                <button type="button" className="btn btn-primary" onClick={() => { nextPuzzle(); scrollToTop(); }} data-testid="next-puzzle">Exercice suivant</button>
               </div>
             )}
           </div>

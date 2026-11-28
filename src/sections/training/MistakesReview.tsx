@@ -214,14 +214,17 @@ function PuzzleReplay({ id, position, onNext }: { id: string; position: string; 
           <h2>{phase === 'opponent' && run.cursor <= 1 && !last ? 'L’adversaire joue…' : `Trait aux ${run.player === 'w' ? 'Blancs' : 'Noirs'}`}</h2>
           <p className="muted">Prends ton temps : ici, pas de pendule.</p>
           {message && <div className={`feedback ${message.tone}`} role="status" data-testid="review-feedback">{message.text}</div>}
+          {done && (onNext ? (
+            <div className="next-bar">
+              <button type="button" className="btn btn-primary" onClick={() => { onNext(); scrollToTop(); }} data-testid="review-next">Exercice suivant</button>
+            </div>
+          ) : <p className="muted">C’était le dernier exercice de la séance.</p>)}
           {!done && <button type="button" className="btn btn-small" onClick={reveal} disabled={phase !== 'thinking'}>Voir la solution</button>}
           {done && (
             <div className="explain-box">
               {walk && <WalkthroughPanel key={id} walk={walk} />}
               {info.map((i) => <p key={i!.key}><strong>{i!.label} :</strong> {i!.idea}</p>)}
-              {facts.map((f) => <p key={f}>{f}</p>)}
-              {onNext ? <button type="button" className="btn btn-primary" onClick={() => { onNext(); scrollToTop(); }} data-testid="review-next">Exercice suivant</button> : <p className="muted">C’était le dernier exercice de la séance.</p>}
-            </div>
+              {facts.map((f) => <p key={f}>{f}</p>)}            </div>
           )}
         </div>
       </div>

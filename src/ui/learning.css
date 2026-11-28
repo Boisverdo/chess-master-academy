@@ -158,3 +158,15 @@ button.card { font: inherit; color: inherit; text-align: left; cursor: pointer; 
 /* En-tête d'étape de leçon : numéro d'étape et bouton de la voix de l'entraîneur. */
 .lesson-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .lesson-head .eyebrow { margin: 0; }
+
+/* « Exercice suivant » juste sous le verdict ; sur téléphone, il reste collé en bas de l'écran pendant la lecture de la solution. */
+.next-bar { display: flex; }
+@media (max-width: 860px) {
+  .next-bar {
+    position: sticky; bottom: 0; z-index: 6; order: 99; /* en fin de colonne : il reste collé en bas sur toute la lecture */
+    margin: 0 -4px; padding: 8px 4px max(8px, env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, var(--next-bar-bg, var(--bg)) 35%);
+  }
+  .next-bar .btn { flex: 1; min-height: 48px; box-shadow: var(--shadow); }
+}
+.panel .next-bar { --next-bar-bg: var(--surface); }
