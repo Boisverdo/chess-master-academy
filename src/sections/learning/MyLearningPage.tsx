@@ -3,6 +3,8 @@ import { ALL_LESSONS } from '../../learning/lessons';
 import { recommend } from '../../learning/recommend';
 import { themeLabel } from '../../learning/puzzles/themes';
 import { loadCoachData } from '../../coach/coachData';
+import { dailyPlanFrom } from '../../learning/dailyPlanStore';
+import { DailyPlanList } from './DailyPlanView';
 import { LEVEL_LABELS } from '../../storage/db';
 import { weakThemes } from '../../storage/learning';
 import { Fold } from '../../ui/Fold';
@@ -57,20 +59,27 @@ export function MyLearningPage() {
       </div>
     </div>
   );
+  const plan = dailyPlanFrom(data);
+  const extra = recs.filter((r) => !plan.steps.some((s) => s.link === r.link));
   const session = (
-    <section className="panel">
-      <h2 className="panel-title">Ta séance du jour</h2>
-      <ol className="recs" data-testid="recommendations">
-        {recs.map((r) => (
-          <li key={r.link + r.title}>
-            <Link to={r.link} className="rec">
-              <strong>{r.title}</strong>
-              <span className="muted small">{r.reason}</span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <DailyPlanList
+      plan={plan}
+      footer={extra.length > 0 && (
+        <details className="plan-extra" data-testid="recommendations">
+          <summary>Pour aller plus loin (facultatif) · {extra.length}</summary>
+          <ol className="recs">
+            {extra.map((r) => (
+              <li key={r.link + r.title}>
+                <Link to={r.link} className="rec">
+                  <strong>{r.title}</strong>
+                  <span className="muted small">{r.reason}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    />
   );
   const work = (
     <Fold title="Points à travailler" summary={weak.length ? `${weak.length} thème${weak.length > 1 ? 's' : ''}` : 'aucun confirmé'} testId="learning-weak">

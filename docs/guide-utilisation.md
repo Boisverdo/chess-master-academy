@@ -35,7 +35,7 @@ Ouvre-la une première fois avec une connexion : ensuite elle fonctionne **hors 
 ## 3. Premiers pas
 
 1. **Mon apprentissage → Commencer l’évaluation** (≈ 10 min) : questionnaire, règles, 6 exercices, positions, partie commentée. Tu obtiens un niveau de départ et, si possible, une **fourchette indicative** (jamais un classement officiel).
-2. Suis la **séance du jour** : elle combine tes révisions, ta prochaine leçon et ton point faible. Une leçon terminée avec moins de 70 % d’exercices réussis du premier coup (sans indice ni aide) y apparaît sous « Revoir » jusqu’à ce que tu la refasses avec ce score.
+2. Suis la **séance du jour** : trois étapes à faire dans l’ordre (environ 20 à 35 minutes en tout), qui combinent tes révisions, ta prochaine leçon et ton point faible. Chaque étape indique quoi faire, combien (ex. « 8 exercices · ≈ 12 min »), et quand elle est finie : 6 à 10 exercices tactiques selon ton niveau (réussis ou non), une leçon menée jusqu’à l’écran « Leçon terminée », une ligne d’ouverture rejouée jusqu’au bout. L’étape en cours est encadrée, les étapes faites sont cochées et restent affichées jusqu’au lendemain. Dans les exercices tactiques, un compteur « Séance 3 / 8 exercices » s’affiche ; une fois l’objectif atteint, le bouton principal mène à l’étape suivante (continuer reste possible, c’est facultatif). Quand les trois étapes sont faites, la séance est terminée : tu peux t’arrêter. Une leçon terminée avec moins de 70 % d’exercices réussis du premier coup (sans indice ni aide) y apparaît sous « Revoir » jusqu’à ce que tu la refasses avec ce score.
 
 ## 4. Les sections
 

@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
 import { loadCoachData } from '../coach/coachData';
 import { ALL_LESSONS } from '../learning/lessons';
-import { homeView, type HomeView } from '../progress/home';
+import type { DailyPlan } from '../learning/dailyPlan';
+import { dailyPlanFrom } from '../learning/dailyPlanStore';
+import { homeView, type HomeView as BaseView } from '../progress/home';
 import { SECTIONS } from '../ui/sections';
 import { useData } from '../ui/useData';
 import { PHONE_QUERY, useMediaQuery } from '../ui/useMediaQuery';
+import { DailyPlanList } from './learning/DailyPlanView';
+
+type HomeView = BaseView & { plan: DailyPlan };
 
 async function loadHome(): Promise<HomeView> {
   const now = Date.now();
@@ -16,7 +21,11 @@ async function loadHome(): Promise<HomeView> {
       return { plies: game.plies.length, over: game.status().over };
     }),
   ]);
-  return homeView({ ...coach, drillsDue: coach.drillsDue.length, boardGame: board, now });
+  const view = homeView({ ...coach, drillsDue: coach.drillsDue.length, boardGame: board, now });
+  const plan = dailyPlanFrom(coach, now);
+  // « Reprendre » ne répète pas une leçon déjà au programme du jour.
+  const resume = view.resume && plan.steps.some((s) => s.link === view.resume!.link) ? undefined : view.resume;
+  return { ...view, resume, plan };
 }
 
 export function HomePage() {
@@ -210,22 +219,14 @@ function Resume({ v }: { v: HomeView }) {
 
 function Session({ v }: { v: HomeView }) {
   return (
-    <section className="panel" data-testid="home-session">
-      <h2 className="panel-title">Ta séance du jour</h2>
-      <ol className="recs">
-        {v.session.map((r) => (
-          <li key={r.link + r.title}>
-            <Link to={r.link} className="rec">
-              <strong>{r.title}</strong>
-              <span className="muted small">{r.reason}</span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-      <p className="small home-more">
-        <Link to="/apprentissage">{v.sessionMore ? `Voir toute la séance (${v.sessionMore} de plus)` : 'Voir mon apprentissage'}</Link>
-      </p>
-    </section>
+    <DailyPlanList
+      plan={v.plan}
+      footer={
+        <p className="small home-more">
+          <Link to="/apprentissage">Mon apprentissage : autres idées d’entraînement</Link>
+        </p>
+      }
+    />
   );
 }
 

@@ -11,6 +11,9 @@ import { getProfile, recordPuzzle } from '../../storage/repo';
 import { scrollToTop } from '../../ui/scroll';
 import { Fold } from '../../ui/Fold';
 import { useData } from '../../ui/useData';
+import { puzzleStep } from '../../learning/dailyPlan';
+import { loadDailyPlan } from '../../learning/dailyPlanStore';
+import { PlanNextButton, PlanStepDoneNote, PuzzlePlanBar } from '../learning/DailyPlanView';
 import { useWalkthrough, WalkthroughPanel } from './SolutionWalkthrough';
 
 type Phase = 'thinking' | 'opponent' | 'solved' | 'failed';
@@ -27,6 +30,7 @@ export function TacticsPage() {
   const [params] = useSearchParams();
   const [theme, setTheme] = useState<string>(() => (THEME_BY_KEY.has(params.get('theme') ?? '') ? params.get('theme')! : ''));
   const { data: ctx } = useData(loadContext);
+  const { data: plan } = useData(() => loadDailyPlan());
   const [run, setRun] = useState<PuzzleRun | null>(null);
   const [fen, setFen] = useState('');
   const [last, setLast] = useState<[string, string] | undefined>();
@@ -157,6 +161,8 @@ export function TacticsPage() {
   const info = run ? run.puzzle.themes.map((t) => THEME_BY_KEY.get(t)).filter(Boolean) : [];
   const playerName = run?.player === 'w' ? 'Blancs' : 'Noirs';
   const isMate = run?.puzzle.themes.find((t) => t.startsWith('mat-en-'));
+  const step = puzzleStep(plan, theme);
+  const otherStep = plan?.steps.find((s) => s.measure.type === 'puzzles' && s !== step);
 
   return (
     <div className="page page-wide tactics-page">
@@ -165,6 +171,17 @@ export function TacticsPage() {
         <div className="pill pill-accent rating-chip" title="Cote interne calculée sur tes exercices (estimation). Ce n’est pas un classement Elo officiel.">
           Cote <strong data-testid="tactic-rating">{rating}</strong> <span className="small">estimation</span>
         </div>
+        {plan && (
+          <PuzzlePlanBar
+            plan={plan}
+            step={step}
+            other={otherStep}
+            onUseTheme={(t) => {
+              setTheme(t);
+              setRun(null);
+            }}
+          />
+        )}
       </div>
       {!ctx.profile && (
         <p className="notice">
@@ -210,9 +227,13 @@ export function TacticsPage() {
               {phase === 'opponent' && run.cursor === 0 ? 'L’adversaire joue…' : `Les ${playerName} jouent ${isMate ? `et font ${themeLabel(isMate).toLowerCase()}` : 'et gagnent'}`}
             </h2>
             {message && <div className={`feedback ${message.tone}`} role="status" data-testid="feedback">{message.text}</div>}
+            {(phase === 'solved' || phase === 'failed') && plan && step?.complete && <PlanStepDoneNote plan={plan} />}
             {(phase === 'solved' || phase === 'failed') && (
               <div className="next-bar">
-                <button type="button" className="btn btn-primary" onClick={() => { nextPuzzle(); scrollToTop(); }} data-testid="next-puzzle">Exercice suivant</button>
+                {plan && step?.complete && <PlanNextButton plan={plan} />}
+                <button type="button" className={`btn${plan && step?.complete ? '' : ' btn-primary'}`} onClick={() => { nextPuzzle(); scrollToTop(); }} data-testid="next-puzzle">
+                  {plan && step?.complete ? 'Continuer les exercices (facultatif)' : 'Exercice suivant'}
+                </button>
               </div>
             )}
 

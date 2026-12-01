@@ -161,7 +161,7 @@ test('téléphone : accueil épuré sur un seul écran, progression repliée der
   await page.goto('./#/lecons/regles-pat');
   await page.getByTestId('lesson-next').click();
   await page.goto('./');
-  await expect(page.getByTestId('home-resume')).toContainText('Le pat');
+  await expect(page.getByTestId('daily-plan')).toContainText('Le pat');
 
   // Tout tient sur l'écran : pas de défilement, pas de grille « Explorer ».
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
@@ -247,7 +247,7 @@ test('téléphone : « Mon apprentissage » — la séance d’abord, le reste r
     });
   });
   await page.goto('./#/apprentissage');
-  const recs = page.getByTestId('recommendations');
+  const recs = page.getByTestId('daily-plan');
   await expect(recs).toBeInViewport();
   const stats = page.getByTestId('learning-stats');
   await expect(stats.locator('summary')).toContainText('Débutant');

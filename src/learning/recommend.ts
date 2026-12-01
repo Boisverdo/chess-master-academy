@@ -14,6 +14,8 @@ export interface Recommendation {
   title: string;
   reason: string;
   link: string;
+  /** Leçon terminée à refaire (score du premier coup insuffisant). */
+  review?: boolean;
 }
 
 export interface RecommendInput {
@@ -87,7 +89,7 @@ export function recommend(input: RecommendInput): Recommendation[] {
   const shaky = lessons.find((l) => needsReview(input.lessons.get(l.id)));
   if (shaky) {
     const p = input.lessons.get(shaky.id)!;
-    out.push({ kind: 'lesson', title: `Revoir : ${shaky.title}`, reason: `${reviewScore(p)} au dernier passage. Objectif : ${reviewTarget(p.total)} sur ${p.total}, sans indice ni aide.`, link: `/lecons/${shaky.id}` });
+    out.push({ kind: 'lesson', title: `Revoir : ${shaky.title}`, reason: `${reviewScore(p)} au dernier passage. Objectif : ${reviewTarget(p.total)} sur ${p.total}, sans indice ni aide.`, link: `/lecons/${shaky.id}`, review: true });
   }
 
   // 4. Tactique : le thème le plus faible (≥ 5 essais, < 60 % sans indice), sinon entraînement adapté.

@@ -14,6 +14,7 @@ import { useSettings } from '../../ui/settings';
 import { speak, speechOk, stopSpeaking } from '../../ui/voice';
 import { demoLineSteps, lineSteps, type WalkStep } from '../../learning/puzzles/walkthrough';
 import { useWalkSteps, WalkthroughPanel } from '../tactics/SolutionWalkthrough';
+import { PlanAfterActivity } from '../learning/DailyPlanView';
 
 type Feedback = { tone: 'ok' | 'bad' | 'info'; text: string } | null;
 
@@ -175,6 +176,7 @@ export function LessonPlayer({ lesson, startStep = 0, startCorrect = 0, next }: 
             Cette leçon restera dans ta séance du jour (« Revoir ») jusqu’à ce que tu réussisses au moins {reviewTarget(exercises)} exercice{reviewTarget(exercises) > 1 ? 's' : ''} sur {exercises} du premier coup, sans indice ni aide de l’ordinateur.
           </p>
         )}
+        <PlanAfterActivity link={`/lecons/${lesson.id}`} />
         <div className="row">
           {next && (
             <button type="button" className="btn btn-primary" onClick={() => navigate(`/lecons/${next.id}`)}>

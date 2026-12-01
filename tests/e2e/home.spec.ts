@@ -10,15 +10,17 @@ test('accueil : premiers pas, puis « Reprendre » la leçon commencée', async 
   await expect(page.getByTestId('home-start')).toContainText('Évaluation initiale');
   await expect(page.getByTestId('home-resume')).toHaveCount(0);
 
-  // Une leçon commencée (sans être terminée) apparaît dans « Reprendre ».
+  // Une leçon commencée (sans être terminée) apparaît dans la séance du jour, avec l'étape où reprendre
+  // (pas de doublon dans « Reprendre »).
   await page.goto('./#/lecons/regles-pat');
   await page.getByTestId('lesson-next').click();
   await page.goto('./');
-  const resume = page.getByTestId('home-resume');
-  await expect(resume).toContainText('Leçon : Le pat');
-  await expect(resume).toContainText('Étape 2 sur');
+  const plan = page.getByTestId('daily-plan');
+  await expect(plan).toContainText('Évaluation initiale'); // pas encore de profil
+  const resume = plan.getByTestId('plan-step').filter({ hasText: 'Leçon : Le pat' });
+  await expect(resume).toContainText('reprise à l’étape 2 sur');
+  await expect(page.getByTestId('home-resume')).toHaveCount(0);
   await expect(page.getByTestId('home-streak')).toHaveText('1 jour');
-  await expect(page.getByTestId('home-session')).toContainText('Évaluation initiale'); // pas encore de profil
   await expect(page.getByTestId('home-daily')).toContainText('Relever le défi');
 
   await resume.getByRole('link').click();

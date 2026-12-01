@@ -47,6 +47,7 @@
 .lesson-status { text-align: right; }
 
 .tactics-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tactics-head .plan-bar { flex: 1 1 100%; margin: 0 0 var(--sp-3); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 16px; }
 .theme-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 16px; }
 .theme-picker label { font-weight: 600; }
@@ -171,3 +172,35 @@ button.card { font: inherit; color: inherit; text-align: left; cursor: pointer; 
 
 /* Description du niveau choisi : affichée sous la grille sur téléphone seulement (sur ordinateur, chaque carte a la sienne). */
 .level-desc { display: none; }
+
+/* ---------- Séance du jour : étapes avec objectif, durée et critère de fin ---------- */
+.plan-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-2); }
+.plan-head .panel-title { margin: 0; }
+.plan-howto { margin: 0 0 var(--sp-3); }
+.plan-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp-2); }
+.plan-rec { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: var(--sp-3); }
+.plan-num {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-pill);
+  border: 1px solid var(--border); font-weight: 700; font-size: var(--fs-sm); color: var(--muted);
+}
+.plan-body { display: grid; gap: 4px; min-width: 0; }
+.plan-goal { font-size: var(--fs-sm); color: var(--accent); }
+.plan-goal b { color: var(--text); }
+.plan-go { align-self: center; }
+.plan-step.current .plan-rec { border-color: var(--accent); border-left: 4px solid var(--accent); }
+.plan-step.current .plan-num { background: var(--brand); border-color: var(--brand); color: var(--brand-contrast); }
+.plan-step.done .plan-rec { opacity: .7; }
+.plan-step.done .plan-num { border-color: var(--ok); color: var(--ok); }
+.plan-step.done .plan-goal { color: var(--muted); }
+.plan-extra { margin-top: var(--sp-3); }
+.plan-extra > summary { cursor: pointer; color: var(--muted); font-size: var(--fs-sm); padding: var(--sp-1) 0; }
+.plan-extra .recs { margin-top: var(--sp-2); }
+
+.plan-bar { display: grid; gap: 6px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--r-sm); background: var(--surface); margin-bottom: var(--sp-3); }
+.plan-bar.done { border-left-color: var(--ok); }
+.plan-bar-line { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; }
+.plan-bar-note { margin: 0; }
+.plan-bar .btn { justify-self: start; }
+.plan-done { display: grid; gap: var(--sp-2); }
+.plan-done .feedback { margin: 0; }
+.next-bar:has([data-testid='plan-next']) { flex-direction: column; gap: var(--sp-2); }

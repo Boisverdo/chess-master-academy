@@ -6,6 +6,7 @@ import { formatSan } from '../../core/notation';
 import type { Opening } from '../../learning/openings/types';
 import { DAY } from '../../storage/learning';
 import { recordOpeningReview } from '../../storage/repo';
+import { PlanAfterActivity } from '../learning/DailyPlanView';
 import { useSettings } from '../../ui/settings';
 
 /**
@@ -98,7 +99,8 @@ export function OpeningTrainer({ opening }: { opening: Opening }) {
             <p>
               {mistakes === 0 ? 'Parfait, aucune erreur !' : `${mistakes} erreur${mistakes > 1 ? 's' : ''}.`} Prochaine révision conseillée dans {finished.nextDays} jour{finished.nextDays > 1 ? 's' : ''}.
             </p>
-            <button type="button" className="btn btn-primary" onClick={restart}>Recommencer</button>
+            <PlanAfterActivity link={`/ouvertures/${opening.id}`} />
+            <button type="button" className="btn" onClick={restart}>Recommencer</button>
           </div>
         )}
         <p className="small"><Link to={`/jouer?ouverture=${opening.id}`}>Jouer la suite de cette ouverture contre l’ordinateur →</Link></p>

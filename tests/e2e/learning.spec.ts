@@ -244,7 +244,7 @@ test('évaluation initiale complète puis parcours personnalisé', async ({ page
   await expect(result).toContainText('pas un classement Elo officiel');
   await page.getByRole('button', { name: 'Voir mon parcours' }).click();
   await expect(page.getByTestId('profile-level')).toHaveText('Débutant');
-  await expect(page.getByTestId('recommendations')).toContainText('Leçon : L\'échiquier et ses coordonnées');
+  await expect(page.getByTestId('daily-plan')).toContainText('Leçon : L\'échiquier et ses coordonnées');
 });
 
 test('sauvegarde, effacement et restauration des données', async ({ page }) => {
